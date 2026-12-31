@@ -24,7 +24,7 @@ export function PoundRates(props: { rates: Rates }) {
 				/>
 			}
 		>
-			<View>
+			<View class="grow">
 				<Each of={currencies()} key={({ code }) => code}>
 					{(currency) => <RateRow code={currency().code} readings={currency().readings} />}
 				</Each>
@@ -49,7 +49,7 @@ function RateRow(props: { code: string; readings: RateReading[] }) {
 		return low === high ? [low - 1, high + 1] : [low, high];
 	};
 	return (
-		<View class="flex-row items-center gap-3 border-t border-border py-1.5">
+		<View class="grow flex-row items-center gap-3 border-t border-border py-1.5">
 			<Text class="w-10 text-sm text-foreground">{props.code}</Text>
 			<Plot
 				data={props.readings}
@@ -68,7 +68,7 @@ function RateRow(props: { code: string; readings: RateReading[] }) {
 						<Text class="text-xs tabular-nums text-primary-foreground">{hint()}</Text>
 					</View>
 				}
-				class="h-7 flex-1"
+				class="min-h-7 flex-1 self-stretch"
 			>
 				<Area
 					y1="value"

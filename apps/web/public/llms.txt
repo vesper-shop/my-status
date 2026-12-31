@@ -11,6 +11,9 @@ The page draws itself with JavaScript. The same data is open as JSON, from any s
 - [Health](https://status.kawa.ee/api/health): sleep, steps and exercise by day and by month, and the heart rate of today by half hour
 - [Exchange rates](https://status.kawa.ee/api/rates): one pound in yuan, dollars and euros
 - [Quotas](https://status.kawa.ee/api/quotas): what is left on the coding plans, in percent
+- [Weather](https://status.kawa.ee/api/weather): around the place, now and for the next 6 hours
+- [GitHub](https://status.kawa.ee/api/contributions): contributions by day for a year
+- [Memos](https://status.kawa.ee/api/memos) and [photos](https://status.kawa.ee/api/photos): the latest public ones
 
 ## API
 

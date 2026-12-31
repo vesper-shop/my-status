@@ -5,6 +5,8 @@ import {
 	type HealthDay,
 	type HealthHistory,
 	localDate,
+	Month,
+	PlaceView,
 	PoundRates,
 	Now,
 	healthSeries,
@@ -17,7 +19,7 @@ import {
 	ShareReceipt,
 	type Spending,
 	StatusTable,
-	Whereabouts,
+	WorldClock,
 } from "my-status-ui";
 
 const DAY = 86_400_000;
@@ -146,13 +148,18 @@ mount(() => (
 			<Each of={presences}>{(presence) => <Now presence={presence()} notice={null} note="12:00" />}</Each>
 			<Now presence={presences[1]} notice="In the library" note="12:00" />
 			<Now presence={null} notice="Out for lunch" note="12:00" />
-			<Whereabouts placed map={map} onCalendar={() => {}} />
+			<Month onOpen={() => {}} />
+			<WorldClock />
+			<PlaceView map={map} />
 			<StatusTable
 				source={{
 					presence: presences[0],
 					measured: healthSeries(histories[0]),
 					spending: purchases[0],
 					quotas: {
+						claude: null,
+						codex: null,
+						grok: null,
 						opencodeGo: [{ period: "month", percentLeft: 4, resetsAt: Date.now() + 9 * DAY }],
 						commandCode: null,
 					},
@@ -165,6 +172,9 @@ mount(() => (
 			<Each of={purchases}>{(spending) => <Purchases spending={spending()} />}</Each>
 			<QuotasLeft
 				quotas={{
+					claude: null,
+					codex: null,
+					grok: null,
 					opencodeGo: [
 						{ period: "fiveHours", percentLeft: 87, resetsAt: Date.now() + 1_800_000 },
 						{ period: "month", percentLeft: 4, resetsAt: Date.now() + 9 * DAY },

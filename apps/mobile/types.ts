@@ -1,4 +1,13 @@
-import type { Balance, HealthHistory, PlaceMap, Quotas, Spending, Status } from "my-status-ui";
+import type {
+	Balance,
+	ContributionDay,
+	HealthHistory,
+	PlaceMap,
+	Quotas,
+	Spending,
+	Status,
+	Weather,
+} from "my-status-ui";
 import type { SyncResult } from "phone-sync";
 
 export type SyncState = SyncResult | "syncing";
@@ -11,8 +20,10 @@ export type NoticeSpan = "hour" | "today" | "always";
 export type PageParts = {
 	status: Status | null;
 	map: PlaceMap | null;
+	weather: Weather | null;
 	health: HealthHistory | null;
 	purchases: Spending | null;
+	contributions: ContributionDay[] | null;
 	quotas: Quotas | null;
 	balance: Balance[] | null;
 };

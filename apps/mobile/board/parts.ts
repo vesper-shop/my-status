@@ -1,26 +1,31 @@
 import {
 	type Balance,
+	contributionLabel,
 	dayLabel,
 	healthSeries,
 	latestReading,
 	missing,
 	moneyLabel,
 	type Quotas,
+	quotaServices,
 	type Section,
 	songLabel,
 	type Spending,
 	type Status,
+	temperatureLabel,
 } from "my-status-ui";
 import { t } from "nsh/i18n";
 import type { PageParts } from "../types";
 
 export function partLabel(section: Section, parts: PageParts): string {
-	const { status, map, health, purchases, quotas, balance } = parts;
+	const { status, map, weather, health, purchases, contributions, quotas, balance } = parts;
 	switch (section) {
 		case "presence":
 			return status === null ? missing : presenceLabel(status);
 		case "place":
 			return map === null || map.city === null ? missing : map.city.name;
+		case "weather":
+			return weather === null ? missing : temperatureLabel(weather.temperature);
 		case "health":
 			return health === null
 				? missing
@@ -33,6 +38,8 @@ export function partLabel(section: Section, parts: PageParts): string {
 						.join(" · ");
 		case "spending":
 			return purchases === null ? missing : purchaseLabel(purchases);
+		case "contributions":
+			return contributions === null ? missing : contributionLabel(contributions);
 		case "quotas":
 			return quotas === null ? missing : quotaLabel(quotas);
 		case "balance":
@@ -57,11 +64,8 @@ function purchaseLabel({ date, days }: Spending): string {
 	return `${dayLabel(date)} ${t("status.spending.count", { count })}`;
 }
 
-function quotaLabel({ opencodeGo, commandCode }: Quotas): string {
-	const least = [
-		{ name: "OpenCode Go", quotas: opencodeGo },
-		{ name: "Command Code", quotas: commandCode },
-	].flatMap(({ name, quotas }) =>
+function quotaLabel(shown: Quotas): string {
+	const least = quotaServices(shown).flatMap(({ name, quotas }) =>
 		quotas === null || quotas.length === 0
 			? []
 			: [`${name} ${Math.min(...quotas.map(({ percentLeft }) => percentLeft))}%`],

@@ -34,7 +34,8 @@ pub fn stop() -> Result<()> {
 
 pub fn status() -> Result<()> {
     if is_loaded()? {
-        println!("{}", fs::read_to_string(files::report()?)?);
+        println!("{}", fs::read_to_string(files::status()?)?);
+        print!("{}", fs::read_to_string(files::problems()?)?);
     } else {
         println!("Not running. Start it with: my-status start");
     }

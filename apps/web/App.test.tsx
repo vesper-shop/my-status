@@ -1,7 +1,10 @@
 import {
 	type Admin,
+	type ContributionDay,
 	type HealthRecords,
+	type Memo,
 	type MonthSpending,
+	type Photo,
 	type PlaceMap,
 	type Spending,
 	type Entry,
@@ -11,8 +14,10 @@ import {
 	type Quotas,
 	type Rates,
 	type Status,
+	type Todo,
+	type Weather,
 } from "my-status-ui";
-import { expect, open, test } from "nsh/test";
+import { type App, expect, open, test } from "nsh/test";
 
 const status: Status = {
 	presence: {
@@ -31,6 +36,24 @@ const status: Status = {
 	},
 	place: { latitude: 51.5, longitude: -0.1 },
 	notice: "In the library",
+	layout: [
+		"clock",
+		"calendar",
+		"place",
+		"goals",
+		"weather",
+		"contributions",
+		"heart",
+		"health",
+		"purchases",
+		"quotas",
+		"rates",
+		"memos",
+		"moment",
+		"todos",
+		"records",
+		"ledger",
+	],
 };
 
 const midnight = new Date().setHours(0, 0, 0, 0);
@@ -100,9 +123,38 @@ const records: HealthRecords = {
 const rates: Rates = { days: [{ date: "2026-01-02", cny: 8.5416, usd: 1.2781, eur: 1.1971 }] };
 
 const quotas: Quotas = {
+	claude: [{ period: "fiveHours", percentLeft: 64, resetsAt: null }],
+	codex: null,
+	grok: null,
 	opencodeGo: [{ period: "week", percentLeft: 87, resetsAt: Date.now() + 7_200_000 }],
 	commandCode: null,
 };
+
+const weather: Weather = {
+	temperature: 3.8,
+	feelsLike: 0.6,
+	lowest: 2,
+	highest: 5.5,
+	humidity: 88,
+	windSpeed: 12.3,
+	sky: "rain",
+	hours: [{ start: midnight, temperature: 3.6, sky: "cloud" }],
+};
+
+const contributions: ContributionDay[] = [
+	{ date: localDate(Date.now() - 86_400_000), count: 1200 },
+	{ date: localDate(Date.now()), count: 35 },
+];
+
+const memos: Memo[] = [
+	{ url: "https://example.com/memo/1", content: "First\n\n#daily", createdAt: "2026-01-02T12:00:00.000Z" },
+];
+
+const photos: Photo[] = [
+	{ url: "https://example.com/?photo=1", title: "Bridge", thumbnail: "https://example.com/1.jpg" },
+];
+
+const todos: Todo[] = [{ date: localDate(Date.now()), text: "Return books", completed: false }];
 
 const map: PlaceMap = {
 	width: 720,
@@ -127,6 +179,10 @@ const visitor = {
 	"GET */api/purchases": json(spending),
 	"GET */api/rates": json(rates),
 	"GET */api/quotas": json(quotas),
+	"GET */api/weather": json(weather),
+	"GET */api/contributions": json(contributions),
+	"GET */api/memos": json(memos),
+	"GET */api/photos": json(photos),
 	"GET */api/balance": json([{ currency: "CNY", amount: 42.5 }]),
 	"GET */api/admin": json(null),
 };
@@ -148,8 +204,15 @@ test("visitor", async () => {
 		"CN¥42.50",
 		"72",
 		"58–104",
+		"64%",
+		"3.8°",
+		"1,235 contributions in a year",
+		"First #daily",
+		"label:Bridge",
 	])
 		await app.waitFor(text);
+	expect(app.texts()).not.toContain("To-dos");
+	await expect(app.press("label:Edit widgets")).rejects.toThrow();
 });
 
 const signedIn = {
@@ -158,14 +221,54 @@ const signedIn = {
 	"GET */api/ledger*": json(entries),
 	"GET */api/spending*": json(months),
 	"GET */api/health/records*": json(records),
+	"GET */api/todos": json(todos),
 	"PUT */api/hidden": { status: 500 },
+	"PUT */api/layout": { status: 204 },
 };
 
 test("owner", async () => {
 	const app = await open("./App.tsx", { network: signedIn });
-	for (const text of ["Largest purchases", "-£3.40", "£3.40", "Blood oxygen", "96.5%", "5.2 km", "1 h 1 min"])
+	for (const text of [
+		"Largest purchases",
+		"-£3.40",
+		"£3.40",
+		"Blood oxygen",
+		"96.5%",
+		"5.2 km",
+		"1 h 1 min",
+		"Return books",
+	])
 		await app.waitFor(text);
 	await expect(app.press("label:Sign in")).rejects.toThrow();
+});
+
+const position = (app: App, text: string) => app.texts().indexOf(text);
+
+test("arranging widgets", async () => {
+	const app = await open("./App.tsx", { network: signedIn, width: 1280, height: 900 });
+	await app.waitFor("Return books");
+	await app.press("label:Edit widgets");
+	await app.press("label:Remove Memos");
+	expect(app.texts()).not.toContain("First #daily");
+	await app.press("label:Widgets");
+	await app.press("Memos");
+	await app.press("label:Close");
+	await app.waitFor("First #daily");
+	expect(position(app, "Clock")).toBeLessThan(position(app, "Place"));
+	await app.drag("Clock", "Place");
+	await app.waitUntil(() => position(app, "Place") < position(app, "Clock"));
+	await app.press("label:Restore default");
+	await app.press("label:Done");
+	expect(app.texts()).not.toContain("Drag to arrange");
+});
+
+test("refused arrangement", async () => {
+	const app = await open("./App.tsx", { network: { ...signedIn, "PUT */api/layout": { status: 500 } } });
+	await app.waitFor("Return books");
+	await app.press("label:Edit widgets");
+	await app.press("label:Remove Memos");
+	await app.waitFor("Not saved. Try again");
+	await app.waitFor("First #daily");
 });
 
 test("settings", async () => {

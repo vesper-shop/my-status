@@ -1,29 +1,32 @@
 import { computed, Text, View } from "nsh";
 import { Button } from "nsh/base";
 import { t } from "nsh/i18n";
-import { monthLabel, weekdayIndex } from "../shared/format";
+import { homeDate, monthLabel, weekdayIndex } from "../shared/format";
+import { currentTime } from "../shared/refresh";
 import { weekdayName } from "./names";
 
 const WEEK = 7;
 const weekdays = Array.from({ length: WEEK }, (_, day) => day + 1);
 
-export function Month(props: { date: string; onOpen: () => void }) {
+export function Month(props: { onOpen: () => void }) {
+	const time = currentTime(60_000);
+	const date = computed(() => homeDate(time()));
 	const weeks = computed(() => {
-		const [year, month] = props.date.split("-").map(Number);
-		const before = weekdayIndex(`${props.date.slice(0, 8)}01`);
+		const [year, month] = date().split("-").map(Number);
+		const before = weekdayIndex(`${date().slice(0, 8)}01`);
 		const length = new Date(year, month, 0).getDate();
 		return Array.from({ length: Math.ceil((before + length) / WEEK) }, (_, week) =>
 			weekdays.map((day) => week * WEEK + day - before).map((day) => (day < 1 || day > length ? null : day)),
 		);
 	});
-	const today = () => Number(props.date.slice(8));
+	const today = () => Number(date().slice(8));
 	return (
 		<Button
 			onPress={props.onOpen}
 			accessibilityHint={t("status.calendar.title")}
 			class="size-full gap-1 rounded-[14px] border border-border bg-card p-4 hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
 		>
-			<Text class="px-1 pb-1 text-sm font-semibold text-foreground">{monthLabel(props.date)}</Text>
+			<Text class="px-1 pb-1 text-sm font-semibold text-foreground">{monthLabel(date())}</Text>
 			<View accessibilityElementsHidden class="flex-row">
 				<Each of={weekdays}>
 					{(day) => (

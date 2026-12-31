@@ -138,5 +138,22 @@
 	"status.table.synced": "数据到%{date}",
 	"status.calendar.title": "日历",
 	"status.calendar.previous": "往前",
-	"status.calendar.next": "往后"
+	"status.calendar.next": "往后",
+	"status.weather.title": "天气",
+	"status.weather.feels": "体感",
+	"status.weather.range": "高低",
+	"status.weather.humidity": "湿度",
+	"status.weather.wind": "风速",
+	"status.weather.sky.sun": "晴",
+	"status.weather.sky.moon": "晴",
+	"status.weather.sky.cloud": "多云",
+	"status.weather.sky.fog": "雾",
+	"status.weather.sky.rain": "雨",
+	"status.weather.sky.snow": "雪",
+	"status.weather.sky.thunder": "雷雨",
+	"status.contributions.title": "GitHub",
+	"status.contributions.total": "一年 %{count} 次贡献",
+	"status.contributions.day": "%{date} %{count} 次",
+	"status.memos.title": "随记",
+	"status.moment.title": "照片"
 }

@@ -77,6 +77,17 @@ CREATE TABLE IF NOT EXISTS hidden (
 	section TEXT PRIMARY KEY
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS layout (
+	id INTEGER PRIMARY KEY CHECK (id = 1),
+	widgets TEXT NOT NULL CHECK (json_valid(widgets))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS report (
+	part TEXT PRIMARY KEY,
+	body TEXT NOT NULL CHECK (json_valid(body)),
+	read_at INTEGER NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS monzo_sign_in (
 	id INTEGER PRIMARY KEY CHECK (id = 1),
 	state TEXT NOT NULL,

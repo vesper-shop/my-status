@@ -1,6 +1,7 @@
 mod agent;
 mod files;
 mod reading;
+mod report;
 mod sign_in;
 mod watch;
 
@@ -11,7 +12,8 @@ use std::process::ExitCode;
 const SERVER: &str = "https://status.kawa.ee";
 
 const USAGE: &str = "\
-Tells the status page which listed app, site and song are in use on this Mac.
+Tells the status page which listed app, site and song are in use on this Mac, and
+what it finds out about coding agents, the weather, GitHub and to-dos.
 
 my-status sign-in   Sign in with my-auth in the browser
 my-status start     Run in the background, now and after every login

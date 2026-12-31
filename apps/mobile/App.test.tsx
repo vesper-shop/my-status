@@ -17,6 +17,7 @@ const status: Status = {
 	},
 	place: { latitude: 51.5, longitude: -0.1 },
 	notice: null,
+	layout: [],
 };
 
 const map: PlaceMap = {
@@ -56,7 +57,12 @@ const answers = (admin: Admin): Record<string, string> => ({
 		date: today,
 		days: [{ date: today, categories: [{ category: "groceries", count: 3 }] }],
 	}),
+	"/api/weather": "null",
+	"/api/contributions": JSON.stringify([{ date: today, count: 5 }]),
 	"/api/quotas": JSON.stringify({
+		claude: [{ period: "week", percentLeft: 27, resetsAt: null }],
+		codex: null,
+		grok: null,
 		opencodeGo: [
 			{ period: "week", percentLeft: 87, resetsAt: null },
 			{ period: "month", percentLeft: 52, resetsAt: null },
@@ -91,7 +97,7 @@ test("parts of the page", async () => {
 	await app.waitFor("London");
 	await app.waitFor("Sleep\u00a07\u00a0h\u00a028\u00a0min · Steps\u00a04,000");
 	await app.waitFor("Today 3");
-	await app.waitFor("OpenCode Go 52%");
+	await app.waitFor("Claude 27% · OpenCode Go 52%");
 	await app.waitFor("Hidden");
 	await app.waitFor("Last sync Today 09:41 AM");
 	await app.press("label:Place");

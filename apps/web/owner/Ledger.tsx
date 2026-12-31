@@ -35,7 +35,7 @@ export function Ledger() {
 	});
 	const entries = resource(({ signal: abort }) => read<Entry[]>(`/api/ledger?from=${from}`, abort));
 	return (
-		<>
+		<View class="gap-3">
 			<If when={months()}>
 				{(known) => <If when={known().length > 0}>{() => <Months months={known()} />}</If>}
 			</If>
@@ -51,7 +51,7 @@ export function Ledger() {
 					</View>
 				)}
 			</If>
-		</>
+		</View>
 	);
 }
 

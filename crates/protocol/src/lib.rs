@@ -1,21 +1,25 @@
 mod date;
 mod feeds;
 mod health;
+mod layout;
 mod ledger;
 mod notice;
 #[cfg(test)]
 mod openapi;
 mod place;
 mod presence;
+mod report;
 mod sign_in;
 
 pub use date::*;
 pub use feeds::*;
 pub use health::*;
+pub use layout::*;
 pub use ledger::*;
 pub use notice::*;
 pub use place::*;
 pub use presence::*;
+pub use report::*;
 pub use sign_in::*;
 
 use std::collections::BTreeSet;
@@ -43,6 +47,7 @@ pub struct Status {
     pub presence: Option<PresenceState>,
     pub place: Option<Place>,
     pub notice: Option<String>,
+    pub layout: Layout,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -51,8 +56,10 @@ pub struct Status {
 pub enum Section {
     Presence,
     Place,
+    Weather,
     Health,
     Spending,
+    Contributions,
     Quotas,
     Balance,
 }

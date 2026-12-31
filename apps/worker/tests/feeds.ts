@@ -32,6 +32,8 @@ const tile = field(
 	value("London"),
 );
 
+const memo = (id: string, createdAt: string) => ({ id, content: id, createdAt, visibility: "public" });
+
 export class Feeds {
 	working = true;
 	decisions: Decision[] = [];
@@ -42,6 +44,18 @@ export class Feeds {
 			return res.end([COLUMNS, rate("CNY", 7.1355), rate("GBP", 0.83538), rate("USD", 1.0677)].join("\n"));
 		if (req.url === "/map")
 			return res.end(JSON.stringify({ tiles: [`http://127.0.0.1:${FEEDS_PORT}/map/{z}/{x}/{y}`] }));
+		if (String(req.url).startsWith("/memos/api/memos"))
+			return res.end(
+				JSON.stringify({
+					memos: [memo("pinned", "2026-01-01T00:00:00.000Z"), memo("latest", "2026-12-01T00:00:00.000Z")],
+				}),
+			);
+		if (String(req.url).startsWith("/moment/api/photos"))
+			return res.end(
+				JSON.stringify({
+					photos: [{ id: "p", title: "Bridge", thumbnailUrl: "/api/photos/p/thumb", geo: { lat: 51.4563 } }],
+				}),
+			);
 		if (String(req.url).startsWith("/map/10/")) return res.end(tile);
 		if (req.url === "/ai/typesafe/jev") {
 			const decision: Decision = Object(await json(req));

@@ -14,6 +14,10 @@ A device decides what leaves it, the Worker checks that again, and only part of 
 | Heart rate of today | [HealthKit](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/heartrate)         | Average, lowest and highest per half hour                                                                                                                              | Same                                       |
 | Other Health types  | [HealthKit](https://developer.apple.com/documentation/healthkit/data-types)                                 | A summary per day                                                                                                                                                      | Nothing                                    |
 | Purchases           | [Monzo](https://docs.monzo.com/#transactions)                                                               | The transaction                                                                                                                                                        | Number per category and day, for 31 days   |
+| Coding agents       | Claude, Codex and Grok, as signed in on the Mac                                                             | Percent left and reset time of each window                                                                                                                             | Same                                       |
+| Weather             | [Open-Meteo](https://open-meteo.com/en/docs)                                                                | The current weather and the next 6 hours                                                                                                                               | Same, unless the place is hidden           |
+| GitHub              | [contributionCalendar](https://docs.github.com/en/graphql/reference/objects#contributioncalendar)           | Contributions per day                                                                                                                                                  | Same                                       |
+| To-dos              | The database of my-workspace                                                                                | Date, text and whether it is done, from today on                                                                                                                       | Nothing                                    |
 | Notice              | The owner writes it                                                                                         | Text and end                                                                                                                                                           | Text                                       |
 
 Apps and sites that are not on the owner's list, and window titles, are never sent. Types that hold raw readings implement neither `Serialize` nor `Debug`, so code that sends or logs one does not compile. Every structure that is sent is in `crates/protocol`.
@@ -35,6 +39,19 @@ A device gets its code at `my-status://signed-in` or a free port of `127.0.0.1` 
 The Mac follows `~/Library/Application Support/my-status/rules.json`, which `my-status edit` opens. It sends a change within 5 seconds and repeats itself every 60. A Durable Object keeps the last snapshot in memory only, for 120 seconds. `sequence` only grows, so a late snapshot cannot undo a clear. A locked screen, 10 minutes without input, or `my-status stop` clears it.
 
 The format is Companion Presence v2 by Innei ([schema](https://github.com/mx-space/core/blob/master/apps/core/src/modules/companion/companion.schema.ts)), without pairing, window titles and the media timeline.
+
+## Report of the Mac
+
+Every 5 minutes the Mac looks up what the Worker cannot reach and sends it as one report. A part it could not read is left out, so the last one stays; `my-status status` prints why. D1 keeps only the last report.
+
+- Claude is asked with the session of Claude Code in the keychain, which is only read and never sent anywhere but to Anthropic. Codex and Grok are asked through their own command, GitHub through `gh`.
+- Open-Meteo gets the cell of 0.1 degrees that the page shows, never a finer position. Weather older than 3 hours is not shown.
+- What was left of a quota is dropped once its window has ended, because the Mac may have slept since.
+- To-dos leave out their calendar, place and description, and only the owner can read them.
+
+## Widgets
+
+The owner chooses the widgets of the page and their order with the edit button. D1 keeps the layout, and everyone gets the same one, without the widgets only the owner can read. Removing a widget only takes it off the page: to stop the API from answering, hide the section in the settings.
 
 ## Notice
 
@@ -65,15 +82,19 @@ Monzo does not [sign its webhook](https://docs.monzo.com/#webhooks), so the addr
 
 ## Other sources
 
-| Route              | Source                                                             | Cached    |
-| ------------------ | ------------------------------------------------------------------ | --------- |
-| `GET /api/map`     | [OpenMapTiles](https://openmaptiles.org/schema/) of OpenStreetMap  | 7 days    |
-| `GET /api/rates`   | [European Central Bank](https://data.ecb.europa.eu/help/api/data)  | 1 hour    |
-| `GET /api/quotas`  | OpenCode Go `usage`, Command Code `billing/credits` (undocumented) | 5 minutes |
-| `GET /api/balance` | [DeepSeek](https://api-docs.deepseek.com/api/get-user-balance)     | 5 minutes |
+| Route              | Source                                                                         | Cached    |
+| ------------------ | ------------------------------------------------------------------------------ | --------- |
+| `GET /api/map`     | [OpenMapTiles](https://openmaptiles.org/schema/) of OpenStreetMap              | 7 days    |
+| `GET /api/rates`   | [European Central Bank](https://data.ecb.europa.eu/help/api/data)              | 1 hour    |
+| `GET /api/memos`   | Public memos of [memos.kawa.ee](https://memos.kawa.ee)                         | 5 minutes |
+| `GET /api/photos`  | Public photos of [moment.kawa.ee](https://moment.kawa.ee), without their place | 5 minutes |
+| `GET /api/quotas`  | OpenCode Go `usage`, Command Code `billing/credits` (undocumented)             | 5 minutes |
+| `GET /api/balance` | [DeepSeek](https://api-docs.deepseek.com/api/get-user-balance)                 | 5 minutes |
 
 Quotas and the balance go through the AI Gateway `default`, which holds the keys. Only percentages, reset times and the balance are kept from the answers.
 
+Memos and photos are read without a credential, so nothing private can come along. The browser loads the photos from `moment.kawa.ee`, the only other host the page contacts.
+
 ## Transport
 
-HTTPS only, except to `127.0.0.1`, and no redirects. A body with an unknown field, a value outside the rules or more than 16 KB (2 MB for Health) is refused. Request logs are off and traces drop the query string, because sign-in and Monzo addresses carry a code or a key.
+HTTPS only, except to `127.0.0.1`, and no redirects. A body with an unknown field, a value outside the rules or more than 16 KB (64 KB for the report, 2 MB for Health) is refused. Request logs are off and traces drop the query string, because sign-in and Monzo addresses carry a code or a key.

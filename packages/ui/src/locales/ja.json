@@ -138,5 +138,22 @@
 	"status.table.synced": "データは%{date}まで",
 	"status.calendar.title": "カレンダー",
 	"status.calendar.previous": "前へ",
-	"status.calendar.next": "次へ"
+	"status.calendar.next": "次へ",
+	"status.weather.title": "天気",
+	"status.weather.feels": "体感",
+	"status.weather.range": "最低/最高",
+	"status.weather.humidity": "湿度",
+	"status.weather.wind": "風速",
+	"status.weather.sky.sun": "晴れ",
+	"status.weather.sky.moon": "晴れ",
+	"status.weather.sky.cloud": "曇り",
+	"status.weather.sky.fog": "霧",
+	"status.weather.sky.rain": "雨",
+	"status.weather.sky.snow": "雪",
+	"status.weather.sky.thunder": "雷雨",
+	"status.contributions.title": "GitHub",
+	"status.contributions.total": "1年で%{count}件",
+	"status.contributions.day": "%{date} %{count}件",
+	"status.memos.title": "メモ",
+	"status.moment.title": "写真"
 }

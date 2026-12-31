@@ -1,16 +1,22 @@
 use std::collections::BTreeSet;
 
-use protocol::{Admin, Monzo, Notice, Place, Section};
+use protocol::{Admin, Layout, Monzo, Notice, Place, Section};
 use serde::Deserialize;
 use wasm_bindgen::JsValue;
 use worker::{D1PreparedStatement, Error, Result};
 
-use super::{HIDDEN, Store, name, sections};
+use super::{HIDDEN, Store, json, name, sections};
 
 pub struct Settings {
     pub hidden: BTreeSet<Section>,
     pub place: Option<Place>,
     pub notice: Option<Notice>,
+    pub layout: Layout,
+}
+
+#[derive(Deserialize)]
+struct LayoutRow {
+    widgets: String,
 }
 
 #[derive(Deserialize)]
@@ -32,15 +38,21 @@ impl Store {
                 self.0.prepare(HIDDEN),
                 self.0.prepare("SELECT latitude, longitude FROM place"),
                 self.notice(now)?,
+                self.0.prepare("SELECT widgets FROM layout"),
             ])
             .await?;
-        let [hidden, place, notice] = &results[..] else {
+        let [hidden, place, notice, layout] = &results[..] else {
             return Err(Error::RustError("D1 answered with another number of results".into()));
+        };
+        let layout = match layout.results::<LayoutRow>()?.pop() {
+            Some(row) => serde_json::from_str(&row.widgets)?,
+            None => Layout::default(),
         };
         Ok(Settings {
             hidden: sections(hidden.results()?),
             place: place.results()?.pop(),
             notice: notice.results()?.pop(),
+            layout,
         })
     }
 
@@ -78,6 +90,18 @@ impl Store {
             );
         }
         self.0.batch(statements).await?;
+        Ok(())
+    }
+
+    pub async fn set_layout(&self, layout: &Layout) -> Result<()> {
+        self.0
+            .prepare(
+                "INSERT INTO layout (id, widgets) VALUES (1, ?)
+                 ON CONFLICT (id) DO UPDATE SET widgets = excluded.widgets",
+            )
+            .bind(&[json(layout)?])?
+            .run()
+            .await?;
         Ok(())
     }
 

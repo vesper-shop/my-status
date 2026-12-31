@@ -2,6 +2,7 @@ import { Canvas, type CanvasRenderingContext2D, computed, Text, token, View } fr
 import { t } from "nsh/i18n";
 import { Note } from "../shared/Card";
 import { zoneClock, zoneWeekday } from "../shared/format";
+import { currentTime } from "../shared/refresh";
 import type { ClockCity } from "../types";
 
 const FACE = 200;
@@ -13,11 +14,12 @@ const cities: ClockCity[] = [
 	{ name: "newYork", timeZone: "America/New_York" },
 ];
 
-export function WorldClock(props: { time: number }) {
+export function WorldClock() {
+	const time = currentTime(1000);
 	return (
 		<View class="size-full justify-around gap-2 rounded-[14px] border border-border bg-card p-3 md:flex-row md:items-center md:p-4">
 			<Each of={cities} key={({ name }) => name}>
-				{(city) => <CityClock city={city()} time={props.time} />}
+				{(city) => <CityClock city={city()} time={time()} />}
 			</Each>
 		</View>
 	);

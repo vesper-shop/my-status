@@ -21,13 +21,16 @@ pub struct PoundRate {
 #[cfg_attr(test, derive(ts_rs::TS, utoipa::ToSchema), ts(export, export_to = "protocol.ts"))]
 #[serde(rename_all = "camelCase")]
 pub struct Quotas {
+    pub claude: Option<Vec<Quota>>,
+    pub codex: Option<Vec<Quota>>,
+    pub grok: Option<Vec<Quota>>,
     pub opencode_go: Option<Vec<Quota>>,
     pub command_code: Option<Vec<Quota>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS, utoipa::ToSchema), ts(export, export_to = "protocol.ts"))]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Quota {
     pub period: QuotaPeriod,
     pub percent_left: u32,
@@ -50,4 +53,24 @@ pub enum QuotaPeriod {
 pub struct Balance {
     pub currency: String,
     pub amount: f64,
+}
+
+/// One of the latest public memos of the owner's memo site.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS, utoipa::ToSchema), ts(export, export_to = "protocol.ts"))]
+#[serde(rename_all = "camelCase")]
+pub struct Memo {
+    pub url: String,
+    /// The Markdown as it was written.
+    pub content: String,
+    pub created_at: String,
+}
+
+/// One of the latest public photos of the owner's photo site.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS, utoipa::ToSchema), ts(export, export_to = "protocol.ts"))]
+pub struct Photo {
+    pub url: String,
+    pub title: String,
+    pub thumbnail: String,
 }

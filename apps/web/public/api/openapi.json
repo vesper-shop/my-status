@@ -206,6 +206,141 @@
         ]
       }
     },
+    "/api/weather": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "The weather around the place",
+        "operationId": "weather",
+        "responses": {
+          "200": {
+            "description": "Null while it or the place is hidden, and without a recent reading.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Weather"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/contributions": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "How many contributions the owner's GitHub profile counts for each day",
+        "operationId": "contributions",
+        "responses": {
+          "200": {
+            "description": "The past 53 weeks, oldest first. Null while hidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/components/schemas/ContributionDay"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/memos": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "The owner's latest public memos",
+        "operationId": "memos",
+        "responses": {
+          "200": {
+            "description": "Latest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Memo"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The memo site did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/photos": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "The owner's latest public photos, without where they were taken",
+        "operationId": "photos",
+        "responses": {
+          "200": {
+            "description": "Latest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Photo"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The photo site did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ]
+      }
+    },
     "/api/balance": {
       "get": {
         "tags": [
@@ -253,6 +388,55 @@
         },
         "security": [
           {},
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/todos": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "What the owner has to do today and later",
+        "operationId": "todos",
+        "responses": {
+          "200": {
+            "description": "Earliest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Todo"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query or the body has another shape.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or not the owner's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
           {
             "bearer": []
           }
@@ -910,6 +1094,76 @@
         ]
       }
     },
+    "/api/report": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Publish what the Mac looked up",
+        "operationId": "put_report",
+        "requestBody": {
+          "description": "A part that is null keeps its last value",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "The query or the body has another shape.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or not the owner's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 64 KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A part is too long, or a text is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/admin": {
       "get": {
         "tags": [
@@ -991,6 +1245,65 @@
           },
           "401": {
             "description": "The token is missing, expired or not the owner's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/layout": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Choose the widgets of the page and their order",
+        "operationId": "put_layout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Layout"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "The query or the body has another shape.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or not the owner's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A widget is there twice.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1277,6 +1590,24 @@
           "privacyChanged",
           "connectionRemoved"
         ]
+      },
+      "ContributionDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "count"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "#/components/schemas/CalendarDate"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       },
       "Entry": {
         "allOf": [
@@ -1574,6 +1905,13 @@
         },
         "additionalProperties": false
       },
+      "Layout": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Widget"
+        },
+        "description": "The widgets of the page, in the order they are shown."
+      },
       "Lease": {
         "type": "object",
         "required": [
@@ -1634,6 +1972,27 @@
         },
         "additionalProperties": false
       },
+      "Memo": {
+        "type": "object",
+        "description": "One of the latest public memos of the owner's memo site.",
+        "required": [
+          "url",
+          "content",
+          "createdAt"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "The Markdown as it was written."
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
       "MonthSpending": {
         "type": "object",
         "description": "What a calendar month cost, for the owner only.",
@@ -1681,6 +2040,26 @@
           }
         },
         "additionalProperties": false
+      },
+      "Photo": {
+        "type": "object",
+        "description": "One of the latest public photos of the owner's photo site.",
+        "required": [
+          "url",
+          "title",
+          "thumbnail"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "thumbnail": {
+            "type": "string"
+          }
+        }
       },
       "Place": {
         "type": "object",
@@ -2017,7 +2396,8 @@
             "format": "int64",
             "description": "Unix milliseconds.\n`None` for a window that starts with the next use."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "QuotaPeriod": {
         "type": "string",
@@ -2030,6 +2410,33 @@
       "Quotas": {
         "type": "object",
         "properties": {
+          "claude": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
+          "codex": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
+          "grok": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
           "opencodeGo": {
             "type": [
               "array",
@@ -2064,15 +2471,91 @@
           }
         }
       },
+      "Report": {
+        "type": "object",
+        "description": "What the Mac looks up every few minutes. A part it could not read is `None`, and the last one stays.",
+        "properties": {
+          "claude": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
+          "codex": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
+          "grok": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Quota"
+            }
+          },
+          "weather": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Weather"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contributions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ContributionDay"
+            }
+          },
+          "todos": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Todo"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "Section": {
         "type": "string",
         "enum": [
           "presence",
           "place",
+          "weather",
           "health",
           "spending",
+          "contributions",
           "quotas",
           "balance"
+        ]
+      },
+      "Sky": {
+        "type": "string",
+        "enum": [
+          "sun",
+          "moon",
+          "cloud",
+          "fog",
+          "rain",
+          "snow",
+          "thunder"
         ]
       },
       "SleepNight": {
@@ -2248,6 +2731,9 @@
       },
       "Status": {
         "type": "object",
+        "required": [
+          "layout"
+        ],
         "properties": {
           "presence": {
             "oneOf": [
@@ -2274,8 +2760,32 @@
               "string",
               "null"
             ]
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
           }
         }
+      },
+      "Todo": {
+        "type": "object",
+        "description": "For the owner only.",
+        "required": [
+          "date",
+          "text",
+          "completed"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "#/components/schemas/CalendarDate"
+          },
+          "text": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "Usage": {
         "type": "object",
@@ -2297,6 +2807,100 @@
           }
         },
         "additionalProperties": false
+      },
+      "Weather": {
+        "type": "object",
+        "description": "In degrees Celsius, percent and km/h.",
+        "required": [
+          "temperature",
+          "feelsLike",
+          "lowest",
+          "highest",
+          "humidity",
+          "windSpeed",
+          "sky",
+          "hours"
+        ],
+        "properties": {
+          "temperature": {
+            "type": "number",
+            "format": "double"
+          },
+          "feelsLike": {
+            "type": "number",
+            "format": "double"
+          },
+          "lowest": {
+            "type": "number",
+            "format": "double"
+          },
+          "highest": {
+            "type": "number",
+            "format": "double"
+          },
+          "humidity": {
+            "type": "number",
+            "format": "double"
+          },
+          "windSpeed": {
+            "type": "number",
+            "format": "double"
+          },
+          "sky": {
+            "$ref": "#/components/schemas/Sky"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeatherHour"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WeatherHour": {
+        "type": "object",
+        "required": [
+          "start",
+          "temperature",
+          "sky"
+        ],
+        "properties": {
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unix milliseconds."
+          },
+          "temperature": {
+            "type": "number",
+            "format": "double"
+          },
+          "sky": {
+            "$ref": "#/components/schemas/Sky"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Widget": {
+        "type": "string",
+        "enum": [
+          "calendar",
+          "clock",
+          "place",
+          "goals",
+          "weather",
+          "contributions",
+          "heart",
+          "health",
+          "purchases",
+          "quotas",
+          "rates",
+          "memos",
+          "moment",
+          "todos",
+          "records",
+          "ledger"
+        ]
       }
     },
     "securitySchemes": {

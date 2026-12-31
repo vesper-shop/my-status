@@ -9,17 +9,38 @@ import { nextLanguage, nextTheme, switchLanguage, switchTheme } from "./preferen
 // Each in its own language, for whoever cannot read the one that shows.
 const languageNames: Record<Language, string> = { en: "English", zh: "中文", ja: "日本語" };
 
-export function TopBar(props: { access: Access | null; onOpen: ((panel: PanelName) => void) | null }) {
+export function TopBar(props: {
+	access: Access | null;
+	editing: boolean;
+	onOpen: ((panel: PanelName) => void) | null;
+	onEdit: () => void;
+}) {
 	return (
 		<View role="navigation" class="flex-row items-center gap-0.5">
-			<PageLink href="/" label={null} class="flex-row items-center gap-2.5 rounded-md hover:opacity-75">
+			<PageLink
+				href="/"
+				label={t("page.title")}
+				class="flex-row items-center gap-2.5 rounded-md hover:opacity-75"
+			>
 				<Image src={avatar} accessibilityElementsHidden class="size-7 rounded-full" />
-				<Text class="text-[15px] font-semibold text-foreground">{t("page.title")}</Text>
+				<Text
+					class="text-[15px] font-semibold text-foreground"
+					classList={{ "hidden sm:flex": props.access === "owner" }}
+				>
+					{t("page.title")}
+				</Text>
 			</PageLink>
 			<View class="grow" />
 			<If when={props.onOpen}>
 				{(open) => (
 					<>
+						<If when={props.access === "owner"}>
+							<IconButton
+								icon={props.editing ? "check" : "layout"}
+								label={t(props.editing ? "widget.done" : "widget.edit")}
+								onPress={props.onEdit}
+							/>
+						</If>
 						<IconButton icon="calendar" label={t("page.calendar")} onPress={() => open()("calendar")} />
 						<IconButton icon="receipt" label={t("page.share")} onPress={() => open()("receipt")} />
 					</>

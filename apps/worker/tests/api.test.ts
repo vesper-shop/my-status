@@ -11,8 +11,12 @@ import type {
 	MonthSpending,
 	PlaceMap,
 	PresenceData,
+	Quota,
+	Quotas,
+	Report,
 	Spending,
 	Status,
+	Weather,
 } from "../../../packages/ui/src/types/protocol";
 import { accessToken, Account, claims, OWNER, signed } from "./account";
 import { Bank } from "./bank";
@@ -48,7 +52,7 @@ afterAll(async () => {
 beforeEach(async () => {
 	feeds.decisions = [];
 	await worker.sql(
-		"DELETE FROM health_quantity; DELETE FROM health_category; DELETE FROM heart_rate; DELETE FROM ledger; DELETE FROM hidden; DELETE FROM notice; DELETE FROM monzo; DELETE FROM monzo_sign_in;",
+		"DELETE FROM health_quantity; DELETE FROM health_category; DELETE FROM heart_rate; DELETE FROM ledger; DELETE FROM hidden; DELETE FROM notice; DELETE FROM layout; DELETE FROM report; DELETE FROM monzo; DELETE FROM monzo_sign_in;",
 	);
 	await clear();
 	Object.assign(bank, {
@@ -133,6 +137,15 @@ const snapshot: PresenceData = {
 	},
 	media: { title: "Song", artist: "Singer", playback: { state: "playing" } },
 	load: { cpuPercent: 12, memory: { used: 11, total: 16 }, disk: { used: 210, total: 460 } },
+};
+
+const nothing: Report = {
+	claude: null,
+	codex: null,
+	grok: null,
+	weather: null,
+	contributions: null,
+	todos: null,
 };
 
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -262,7 +275,12 @@ test("late settlement", async () => {
 });
 
 test("empty page", async () => {
-	expect(await status()).toEqual({ presence: { projection: null }, place: null, notice: null });
+	expect(await status()).toEqual({
+		presence: { projection: null },
+		place: null,
+		notice: null,
+		layout: expect.any(Array),
+	});
 	expect(await purchases()).toBeNull();
 });
 
@@ -409,6 +427,10 @@ test("refused bodies", async () => {
 		["/api/presence", device, { meta, data: { ...snapshot, media: "a".repeat(20_000) } }, 413],
 		["/api/presence", device, { meta, data: { ...snapshot, availability: "idle" } }, 422],
 		["/api/hidden", owner, ["everything"], 400],
+		["/api/layout", owner, ["clock", "clock"], 422],
+		["/api/layout", owner, ["everything"], 400],
+		["/api/report", device, { ...nothing, todos: [{ date: day(0), text: " ", completed: false }] }, 422],
+		["/api/report", device, { ...nothing, place: null }, 400],
 		["/api/notice", device, { text: " ", until: null }, 422],
 		["/api/health/records", device, { days: [] }, 422],
 		["/api/health/heart-rate", device, { spans: [] }, 422],
@@ -419,7 +441,12 @@ test("refused bodies", async () => {
 	for (const [path, key, body, code] of refused) {
 		expect((await send("PUT", path, key, body)).status, path).toBe(code);
 	}
-	expect(await status()).toEqual({ presence: { projection: null }, place: null, notice: null });
+	expect(await status()).toEqual({
+		presence: { projection: null },
+		place: null,
+		notice: null,
+		layout: expect.any(Array),
+	});
 	expect(await purchases()).toBeNull();
 });
 
@@ -818,11 +845,65 @@ test("quotas", async () => {
 	const quotas = async () => (await get("/api/quotas", NOBODY)).json();
 	const left = { percentLeft: 87, resetsAt: Date.parse("2026-12-29T00:00:00.000Z") };
 	expect(await quotas()).toEqual({
+		claude: null,
+		codex: null,
+		grok: null,
 		opencodeGo: ["fiveHours", "week", "month"].map((period) => ({ period, ...left })),
 		commandCode: null,
 	});
 	await send("PUT", "/api/hidden", owner, ["quotas"]);
 	expect(await quotas()).toBeNull();
+});
+
+test("report from the Mac", async () => {
+	const read = async (path: string, headers: Headers) => (await get(path, headers)).json();
+	const report = async (parts: Partial<Report>) =>
+		(await send("PUT", "/api/report", device, { ...nothing, ...parts })).status;
+	const quotas = async (): Promise<Quotas> => read("/api/quotas", NOBODY);
+	const weather: Weather = {
+		temperature: 3.8,
+		feelsLike: 0.6,
+		lowest: 2,
+		highest: 5.5,
+		humidity: 88,
+		windSpeed: 12.3,
+		sky: "rain",
+		hours: [{ start: Date.now(), temperature: 3.6, sky: "cloud" }],
+	};
+	const later = Date.now() + 3_600_000;
+	const contributions = [{ date: day(0), count: 5 }];
+	const todo = (ago: number) => ({ date: day(ago), text: "Secret errand", completed: false });
+	expect(await report({ weather, contributions, todos: [todo(1), todo(0)] })).toBe(204);
+	const claude: Quota[] = [{ period: "week", percentLeft: 27, resetsAt: later }];
+	await report({ claude, codex: [{ period: "month", percentLeft: 4, resetsAt: Date.now() - 1 }] });
+	expect(await quotas()).toMatchObject({ claude, codex: null, grok: null });
+	expect(await read("/api/weather", NOBODY)).toEqual(weather);
+	expect(await read("/api/contributions", NOBODY)).toEqual(contributions);
+	expect(await read("/api/todos", owner)).toEqual([todo(0)]);
+	await send("PUT", "/api/hidden", owner, ["place", "contributions"]);
+	expect(await read("/api/weather", NOBODY)).toBeNull();
+	expect(await read("/api/contributions", NOBODY)).toBeNull();
+	await send("PUT", "/api/hidden", owner, []);
+	await worker.sql("UPDATE report SET read_at = read_at - 14400000");
+	expect(await read("/api/weather", NOBODY)).toBeNull();
+});
+
+test("layout", async () => {
+	expect((await status()).layout).toContain("weather");
+	expect((await send("PUT", "/api/layout", owner, ["clock", "calendar"])).status).toBe(204);
+	expect((await status()).layout).toEqual(["clock", "calendar"]);
+});
+
+test("memos and photos", async () => {
+	const read = async (path: string) => (await get(path, NOBODY)).json();
+	const site = "http://127.0.0.1:8796";
+	expect(await read("/api/memos")).toEqual([
+		{ url: `${site}/memos/memo/latest`, content: "latest", createdAt: "2026-12-01T00:00:00.000Z" },
+		{ url: `${site}/memos/memo/pinned`, content: "pinned", createdAt: "2026-01-01T00:00:00.000Z" },
+	]);
+	expect(await read("/api/photos")).toEqual([
+		{ url: `${site}/moment/?photo=p`, title: "Bridge", thumbnail: `${site}/moment/api/photos/p/thumb` },
+	]);
 });
 
 test("balance", async () => {

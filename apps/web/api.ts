@@ -1,10 +1,10 @@
-import type { Section } from "my-status-ui";
+import type { Layout, Section } from "my-status-ui";
 import type { Method } from "./types";
 
 export async function request(
 	method: Method,
 	path: string,
-	body: Section[] | null,
+	body: Section[] | Layout | null,
 	signal: AbortSignal | null,
 ) {
 	const response = await fetch(path, {

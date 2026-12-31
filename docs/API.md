@@ -13,6 +13,6 @@ Public routes answer anyone, from any site. The others need an access token that
 - Something hidden is `null`, not an error.
 - `from` and `to` are both included and span at most 366 days. Without them a route answers the last 30 days.
 - Ledger amounts are in minor units, and negative when money was spent.
-- Only `GET /api/status` is worth polling.
+- Only `GET /api/status` is worth polling. Its `layout` lists the widgets of the page.
 
 Clients can find my-auth and this document through `/.well-known/oauth-protected-resource`, `/.well-known/api-catalog` and `/llms.txt`.

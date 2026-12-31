@@ -4,9 +4,10 @@ import { Card, Note } from "../shared/Card";
 import { Device } from "../shared/Device";
 import { FigureTable } from "../shared/FigureTable";
 import { Swatch } from "../shared/Swatch";
+import { YearPlot } from "../shared/YearPlot";
 import type { HealthRange, HealthSeries, SleepNight } from "../types";
 import { HealthRanges } from "./HealthRanges";
-import { TrendPlot, YearPlot } from "./plots";
+import { TrendPlot } from "./plots";
 import { Sleep } from "./Sleep";
 import { healthDay, healthRanges, healthReading, healthTable, healthTrend } from "./series";
 

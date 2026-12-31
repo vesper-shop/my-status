@@ -16,9 +16,9 @@ about.live:
   ja: "いまの状態を見る"
 
 about.mac.text:
-  en: "The app in front and the song that is playing, only for apps and sites on my list."
-  zh: "正在使用的应用和正在播放的歌，只限名单里的应用和网站。"
-  ja: "使用中のアプリと再生中の曲。リストにあるアプリとサイトだけです。"
+  en: "The app in front and the song that is playing, only for apps and sites on my list. Also what is left on my coding plans, the weather nearby and my GitHub contributions."
+  zh: "正在使用的应用和正在播放的歌，只限名单里的应用和网站。另外还有编程套餐的剩余额度、附近的天气和 GitHub 贡献。"
+  ja: "使用中のアプリと再生中の曲。リストにあるアプリとサイトだけです。ほかに、コーディングプランの残り、近くの天気、GitHubのコントリビューションも送ります。"
 
 about.phone.text:
   en: "Steps, exercise and sleep per day, with monthly averages. Heart rate of today by half hour. Where I am, to about 10 km."

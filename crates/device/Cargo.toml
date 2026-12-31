@@ -11,7 +11,7 @@ getrandom.workspace = true
 protocol.workspace = true
 serde.workspace = true
 sha2.workspace = true
-ureq = { version = "3.5.2", default-features = false, features = ["json", "rustls"] }
+ureq.workspace = true
 url = "2"
 
 [target.'cfg(target_vendor = "apple")'.dependencies]

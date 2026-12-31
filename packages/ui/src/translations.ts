@@ -16,6 +16,8 @@ declare module "nsh/i18n" {
 		"status.quotas.days": { count: TextValue };
 		"status.quotas.hours": { count: TextValue };
 		"status.quotas.minutes": { count: TextValue };
+		"status.contributions.day": { date: TextValue; count: TextValue };
+		"status.contributions.total": { count: TextValue };
 		"status.receipt.steps": { days: TextValue };
 		"status.day.from": { date: TextValue };
 		"status.rates.source": { date: TextValue };

@@ -4,6 +4,7 @@ import { Haptics } from "nsh/mobile";
 import {
 	type Admin,
 	type Balance,
+	type ContributionDay,
 	type HealthHistory,
 	known,
 	type Notice,
@@ -13,6 +14,7 @@ import {
 	type Section,
 	type Spending,
 	type Status,
+	type Weather,
 } from "my-status-ui";
 import { read, write } from "../api";
 import type { Refetchable } from "../types";
@@ -26,8 +28,10 @@ export function Board(props: { round: number }) {
 	const admin = resource(round, () => read<Admin | null>("/api/admin"));
 	const status = resource(round, () => read<Status>("/api/status"));
 	const map = resource(round, () => read<PlaceMap | null>("/api/map"));
+	const weather = resource(round, () => read<Weather | null>("/api/weather"));
 	const health = resource(round, () => read<HealthHistory | null>("/api/health"));
 	const purchases = resource(round, () => read<Spending | null>("/api/purchases"));
+	const contributions = resource(round, () => read<ContributionDay[] | null>("/api/contributions"));
 	const quotas = resource(round, () => read<Quotas | null>("/api/quotas"));
 	const balance = resource(round, () => read<Balance[] | null>("/api/balance"));
 	const failed = signal(false);
@@ -76,8 +80,10 @@ export function Board(props: { round: number }) {
 							parts={{
 								status: known(status()),
 								map: known(map()),
+								weather: known(weather()),
 								health: known(health()),
 								purchases: known(purchases()),
+								contributions: known(contributions()),
 								quotas: known(quotas()),
 								balance: known(balance()),
 							}}
@@ -86,8 +92,10 @@ export function Board(props: { round: number }) {
 								const hidden = shown ? others : [...others, section];
 								void change({ ...current(), hidden }, "/api/hidden", hidden, [
 									map,
+									weather,
 									health,
 									purchases,
+									contributions,
 									quotas,
 									balance,
 								]);

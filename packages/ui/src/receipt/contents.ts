@@ -2,6 +2,7 @@ import { t } from "nsh/i18n";
 import { healthSeries, latestReading } from "../health/series";
 import { stageShares } from "../health/stages";
 import { activityLabel, loadLabels, songLabel } from "../now/labels";
+import { quotaServices } from "../services/quotas";
 import {
 	clockLabel,
 	dayLabel,
@@ -19,7 +20,6 @@ import { spendingCategories } from "../spending/groups";
 import type {
 	HealthHistory,
 	HealthMetric,
-	Quota,
 	Quotas,
 	Rates,
 	Receipt,
@@ -162,20 +162,18 @@ function purchaseSection(
 	};
 }
 
-function quotaSection({ opencodeGo, commandCode }: Quotas): ReceiptSection {
-	const rowsOf = (service: string, quotas: Quota[] | null) =>
-		quotas === null
+const quotaSection = (quotas: Quotas): ReceiptSection => ({
+	title: t("status.quotas.title"),
+	rows: quotaServices(quotas).flatMap(({ name, quotas: left }) =>
+		left === null
 			? []
-			: quotas.map(({ period, percentLeft }) => ({
-					name: `${service} ${t(`status.quotas.${period}`)}`,
+			: left.map(({ period, percentLeft }) => ({
+					name: `${name} ${t(`status.quotas.${period}`)}`,
 					value: `${percentLeft}%`,
-				}));
-	return {
-		title: t("status.quotas.title"),
-		rows: [...rowsOf("OpenCode Go", opencodeGo), ...rowsOf("Command Code", commandCode)],
-		total: null,
-	};
-}
+				})),
+	),
+	total: null,
+});
 
 function rateSection({ days }: Rates): ReceiptSection {
 	const { cny, usd, eur } = days[days.length - 1];

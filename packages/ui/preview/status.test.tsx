@@ -50,7 +50,13 @@ test("met and missed days", () => {
 
 test("signals", () => {
 	const quota = (percentLeft: number): Quota => ({ period: "week", percentLeft, resetsAt: null });
-	const quotas = { opencodeGo: [quota(80), quota(9)], commandCode: null };
+	const quotas = {
+		claude: null,
+		codex: null,
+		grok: null,
+		opencodeGo: [quota(80), quota(9)],
+		commandCode: null,
+	};
 	expect(statusSignals({ ...sourceOf([[3, 8000]]), quotas })).toMatchObject([
 		{ name: "Computer", level: "none", value: "offline" },
 		{ name: "Phone data", level: "low" },

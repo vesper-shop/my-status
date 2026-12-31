@@ -4,6 +4,7 @@ mod health;
 mod heart_rate;
 mod ledger;
 mod monzo;
+mod report;
 mod session;
 mod settings;
 

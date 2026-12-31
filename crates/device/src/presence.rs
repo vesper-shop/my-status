@@ -76,13 +76,14 @@ impl Rules {
     }
 }
 
+pub fn plain_text(raw: &str) -> Option<String> {
+    let text: String = raw.chars().filter(|c| !c.is_control()).collect();
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_owned())
+}
+
 fn media(track: Track) -> Option<Media> {
-    let text = |raw: String| {
-        let text: String = raw.chars().filter(|c| !c.is_control()).collect();
-        let text = text.trim();
-        (!text.is_empty()).then(|| text.to_owned())
-    };
-    let (title, artist) = (text(track.title), text(track.artist));
+    let (title, artist) = (plain_text(&track.title), plain_text(&track.artist));
     (title.is_some() || artist.is_some()).then_some(Media {
         title,
         artist,

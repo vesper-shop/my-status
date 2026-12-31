@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use futures_util::future::try_join;
-use protocol::{Notice, Place, Section, Status};
+use protocol::{Layout, Notice, Place, Section, Status};
 use worker::Request;
 
 use crate::{
@@ -14,12 +14,13 @@ use crate::{
 
 pub async fn status(_req: Request, ctx: Context) -> Reply {
     let store = Store::new(&ctx.env)?;
-    let (Settings { hidden, place, notice }, presence) =
+    let (Settings { hidden, place, notice, layout }, presence) =
         try_join(store.settings(clock::now()), presence::read(&ctx.env)).await?;
     public(&Status {
         presence: (!hidden.contains(&Section::Presence)).then_some(presence),
         place: place.filter(|_| !hidden.contains(&Section::Place)),
         notice: notice.map(|notice| notice.text),
+        layout,
     })
 }
 
@@ -52,5 +53,12 @@ pub async fn admin(req: Request, ctx: Context) -> Reply {
 pub async fn put_hidden(mut req: Request, ctx: Context) -> Reply {
     let sections: BTreeSet<Section> = body(&mut req, BODY_LIMIT).await?;
     Store::new(&ctx.env)?.set_hidden(&sections).await?;
+    done()
+}
+
+pub async fn put_layout(mut req: Request, ctx: Context) -> Reply {
+    let layout: Layout = body(&mut req, BODY_LIMIT).await?;
+    layout.check().map_err(unprocessable)?;
+    Store::new(&ctx.env)?.set_layout(&layout).await?;
     done()
 }

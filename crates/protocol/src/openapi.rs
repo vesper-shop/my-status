@@ -20,9 +20,10 @@ const DOCUMENT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../apps/web/publ
     ),
     servers((url = "https://status.kawa.ee")),
     paths(
-        status, health, purchases, map, rates, quotas, balance, health_types, health_records, put_health_records,
+        status, health, purchases, map, rates, quotas, weather, contributions, memos, photos, balance,
+        todos, health_types, health_records, put_health_records,
         put_heart_rate, ledger, spending,
-        put_presence, clear_presence, put_place, put_notice, admin, put_hidden
+        put_presence, clear_presence, put_place, put_notice, put_report, admin, put_hidden, put_layout
     ),
     tags(
         (name = "public", description = "Open to anyone, from any site"),
@@ -103,6 +104,40 @@ fn rates() {}
     (status = 200, description = "Null while hidden. A plan that did not answer is null.", body = Option<Quotas>)
 ))]
 fn quotas() {}
+
+/// The weather around the place
+#[utoipa::path(get, path = "/api/weather", tag = "public", security(()), responses(
+    (status = 200, description = "Null while it or the place is hidden, and without a recent reading.",
+        body = Option<Weather>)
+))]
+fn weather() {}
+
+/// How many contributions the owner's GitHub profile counts for each day
+#[utoipa::path(get, path = "/api/contributions", tag = "public", security(()), responses(
+    (status = 200, description = "The past 53 weeks, oldest first. Null while hidden.",
+        body = Option<Vec<ContributionDay>>)
+))]
+fn contributions() {}
+
+/// The owner's latest public memos
+#[utoipa::path(get, path = "/api/memos", tag = "public", security(()), responses(
+    (status = 200, description = "Latest first.", body = Vec<Memo>),
+    (status = 502, description = "The memo site did not answer.", body = Problem)
+))]
+fn memos() {}
+
+/// The owner's latest public photos, without where they were taken
+#[utoipa::path(get, path = "/api/photos", tag = "public", security(()), responses(
+    (status = 200, description = "Latest first.", body = Vec<Photo>),
+    (status = 502, description = "The photo site did not answer.", body = Problem)
+))]
+fn photos() {}
+
+/// What the owner has to do today and later
+#[utoipa::path(get, path = "/api/todos", tag = "owner", security(("bearer" = [])), responses(
+    (status = 200, description = "Earliest first.", body = Vec<Todo>), Refusals
+))]
+fn todos() {}
 
 /// What is left of the owner's prepaid API credit
 #[utoipa::path(get, path = "/api/balance", tag = "owner", security((), ("bearer" = [])), responses(
@@ -213,6 +248,18 @@ fn put_place() {}
 )]
 fn put_notice() {}
 
+/// Publish what the Mac looked up
+#[utoipa::path(put, path = "/api/report", tag = "owner", security(("bearer" = [])),
+    request_body(content = Report, description = "A part that is null keeps its last value"),
+    responses(
+        (status = 204, description = "Stored."),
+        (status = 413, description = "The body is over 64 KB.", body = Problem),
+        (status = 422, description = "A part is too long, or a text is empty.", body = Problem),
+        Refusals
+    )
+)]
+fn put_report() {}
+
 /// The owner's settings
 #[utoipa::path(get, path = "/api/admin", tag = "owner", security((), ("bearer" = [])), responses(
     (status = 200, description = "Null for other people.", body = Option<Admin>),
@@ -226,6 +273,17 @@ fn admin() {}
     responses((status = 204, description = "Stored."), Refusals)
 )]
 fn put_hidden() {}
+
+/// Choose the widgets of the page and their order
+#[utoipa::path(put, path = "/api/layout", tag = "owner", security(("bearer" = [])),
+    request_body = Layout,
+    responses(
+        (status = 204, description = "Stored."),
+        (status = 422, description = "A widget is there twice.", body = Problem),
+        Refusals
+    )
+)]
+fn put_layout() {}
 
 #[test]
 fn document() {

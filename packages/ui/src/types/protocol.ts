@@ -36,6 +36,8 @@ export type City = { name: string, x: number, y: number, };
 
 export type ClearReason = "paused" | "sleep" | "shutdown" | "privacyChanged" | "connectionRemoved";
 
+export type ContributionDay = { date: CalendarDate, count: number, };
+
 export type Entry = { id: string, date: CalendarDate, amount: number, currency: string, description: string, category: Category, } & ({ "source": "monzo", created: string, settled: string | null, merchant: string | null, } | { "source": "vesper" });
 
 export type HealthDay = { date: CalendarDate, stepCount: number | null, asleepMinutes: number | null, appleExerciseMinutes: number | null, };
@@ -79,11 +81,25 @@ start: number, average: number, minimum: number, maximum: number, };
 
 export type Icon = { url: string, };
 
+/**
+ * The widgets of the page, in the order they are shown.
+ */
+export type Layout = Array<Widget>;
+
 export type Lease = { ttlSeconds: number, };
 
 export type Load = { cpuPercent: number, memory: Usage, disk: Usage, };
 
 export type Media = { title: string | null, artist: string | null, playback: Playback, };
+
+/**
+ * One of the latest public memos of the owner's memo site.
+ */
+export type Memo = { url: string, 
+/**
+ * The Markdown as it was written.
+ */
+content: string, createdAt: string, };
 
 /**
  * What a calendar month cost, for the owner only.
@@ -100,6 +116,11 @@ export type Notice = { text: string,
  * Unix milliseconds. `None` shows it until it is taken down.
  */
 until: number | null, };
+
+/**
+ * One of the latest public photos of the owner's photo site.
+ */
+export type Photo = { url: string, title: string, thumbnail: string, };
 
 /**
  * The middle of the cell the owner is in: 0.1 degrees each way, which is 11 km from north to south
@@ -147,11 +168,18 @@ resetsAt: number | null, };
 
 export type QuotaPeriod = "fiveHours" | "week" | "month";
 
-export type Quotas = { opencodeGo: Array<Quota> | null, commandCode: Array<Quota> | null, };
+export type Quotas = { claude: Array<Quota> | null, codex: Array<Quota> | null, grok: Array<Quota> | null, opencodeGo: Array<Quota> | null, commandCode: Array<Quota> | null, };
 
 export type Rates = { days: Array<PoundRate>, };
 
-export type Section = "presence" | "place" | "health" | "spending" | "quotas" | "balance";
+/**
+ * What the Mac looks up every few minutes. A part it could not read is `None`, and the last one stays.
+ */
+export type Report = { claude: Array<Quota> | null, codex: Array<Quota> | null, grok: Array<Quota> | null, weather: Weather | null, contributions: Array<ContributionDay> | null, todos: Array<Todo> | null, };
+
+export type Section = "presence" | "place" | "weather" | "health" | "spending" | "contributions" | "quotas" | "balance";
+
+export type Sky = "sun" | "moon" | "cloud" | "fog" | "rain" | "snow" | "thunder";
 
 /**
  * The longest sleep that ended on a day, from the first minute asleep to the last. It has no time of day.
@@ -176,9 +204,27 @@ export type SpendingDay = { date: CalendarDate, categories: Array<CategoryCount>
  */
 export type Statistics = { sum: number, } | { average: number, minimum: number, maximum: number, };
 
-export type Status = { presence: PresenceState | null, place: Place | null, notice: string | null, };
+export type Status = { presence: PresenceState | null, place: Place | null, notice: string | null, layout: Layout, };
+
+/**
+ * For the owner only.
+ */
+export type Todo = { date: CalendarDate, text: string, completed: boolean, };
 
 /**
  * In bytes.
  */
 export type Usage = { used: number, total: number, };
+
+/**
+ * In degrees Celsius, percent and km/h.
+ */
+export type Weather = { temperature: number, feelsLike: number, lowest: number, highest: number, humidity: number, windSpeed: number, sky: Sky, hours: Array<WeatherHour>, };
+
+export type WeatherHour = { 
+/**
+ * Unix milliseconds.
+ */
+start: number, temperature: number, sky: Sky, };
+
+export type Widget = "calendar" | "clock" | "place" | "goals" | "weather" | "contributions" | "heart" | "health" | "purchases" | "quotas" | "rates" | "memos" | "moment" | "todos" | "records" | "ledger";

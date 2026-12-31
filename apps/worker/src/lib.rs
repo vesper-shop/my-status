@@ -7,6 +7,7 @@ mod http;
 mod ledger;
 mod period;
 mod presence;
+mod report;
 mod routes;
 mod services;
 mod status;

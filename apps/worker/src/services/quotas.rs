@@ -1,5 +1,5 @@
 use futures_util::future::join;
-use protocol::{Balance, Quota, QuotaPeriod, Quotas};
+use protocol::{Balance, Quota, QuotaPeriod};
 use serde::Deserialize;
 use worker::{Env, Error, Result, console_error};
 
@@ -56,12 +56,10 @@ struct DeepseekBalance {
     total_balance: String,
 }
 
-pub async fn read(env: &Env) -> Quotas {
+/// OpenCode Go and Command Code.
+pub async fn plans(env: &Env) -> (Option<Vec<Quota>>, Option<Vec<Quota>>) {
     let (opencode_go, command_code) = join(opencode_go(env), command_code(env)).await;
-    Quotas {
-        opencode_go: known("OpenCode Go", opencode_go),
-        command_code: known("Command Code", command_code),
-    }
+    (known("OpenCode Go", opencode_go), known("Command Code", command_code))
 }
 
 fn known<T>(service: &str, answer: Result<T>) -> Option<T> {

@@ -5,7 +5,7 @@ use crate::{
     answer::{Refusal, Reply, answer},
     health,
     ledger::{self, monzo},
-    presence, services, status,
+    presence, report, services, status,
 };
 
 /// What a handler gets besides the request. The runtime's own context keeps work alive after an answer.
@@ -25,6 +25,10 @@ pub async fn run(req: Request, env: Env, runtime: worker::Context) -> Result<Res
         .get_async("/api/map", |req, ctx| answer(services::map(req, ctx)))
         .get_async("/api/rates", |req, ctx| answer(services::rates(req, ctx)))
         .get_async("/api/quotas", |req, ctx| answer(services::quotas(req, ctx)))
+        .get_async("/api/weather", |req, ctx| answer(report::weather(req, ctx)))
+        .get_async("/api/contributions", |req, ctx| answer(report::contributions(req, ctx)))
+        .get_async("/api/memos", |req, ctx| answer(services::memos(req, ctx)))
+        .get_async("/api/photos", |req, ctx| answer(services::photos(req, ctx)))
         // These two answer everyone, and the owner more.
         .get_async("/api/balance", |req, ctx| answer(services::balance(req, ctx)))
         .get_async("/api/admin", |req, ctx| answer(status::admin(req, ctx)))
@@ -33,6 +37,9 @@ pub async fn run(req: Request, env: Env, runtime: worker::Context) -> Result<Res
         .put_async("/api/place", |req, ctx| owner(req, ctx, status::put_place))
         .put_async("/api/notice", |req, ctx| owner(req, ctx, status::put_notice))
         .put_async("/api/hidden", |req, ctx| owner(req, ctx, status::put_hidden))
+        .put_async("/api/layout", |req, ctx| owner(req, ctx, status::put_layout))
+        .put_async("/api/report", |req, ctx| owner(req, ctx, report::put))
+        .get_async("/api/todos", |req, ctx| owner(req, ctx, report::todos))
         .get_async("/api/health/types", |req, ctx| owner(req, ctx, health::types))
         .get_async("/api/health/records", |req, ctx| owner(req, ctx, health::records))
         .put_async("/api/health/records", |req, ctx| owner(req, ctx, health::put_records))

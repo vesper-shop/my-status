@@ -138,5 +138,22 @@
 	"status.table.synced": "%{date}",
 	"status.calendar.title": "Calendar",
 	"status.calendar.previous": "Previous",
-	"status.calendar.next": "Next"
+	"status.calendar.next": "Next",
+	"status.weather.title": "Weather",
+	"status.weather.feels": "Feels like",
+	"status.weather.range": "Low / high",
+	"status.weather.humidity": "Humidity",
+	"status.weather.wind": "Wind",
+	"status.weather.sky.sun": "Clear",
+	"status.weather.sky.moon": "Clear",
+	"status.weather.sky.cloud": "Cloudy",
+	"status.weather.sky.fog": "Fog",
+	"status.weather.sky.rain": "Rain",
+	"status.weather.sky.snow": "Snow",
+	"status.weather.sky.thunder": "Thunder",
+	"status.contributions.title": "GitHub",
+	"status.contributions.total": "%{count} contributions in a year",
+	"status.contributions.day": "%{date}: %{count}",
+	"status.memos.title": "Memos",
+	"status.moment.title": "Photos"
 }

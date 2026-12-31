@@ -1,6 +1,6 @@
 import type { HealthSeries } from "./health";
 import type { IconName } from "./icon";
-import type { PresenceProjection, Quotas, Spending } from "./protocol";
+import type { PresenceProjection, Quota, Quotas, Spending } from "./protocol";
 
 /** `pending` is today while it can still reach its goal. */
 export type StatusLevel = "ok" | "low" | "pending" | "none";
@@ -24,5 +24,7 @@ export type StatusSource = {
 	spending: Spending | null;
 	quotas: Quotas | null;
 };
+
+export type QuotaService = { name: string; quotas: Quota[] | null };
 
 export type LoadLabel = { name: string; value: string; percent: number };

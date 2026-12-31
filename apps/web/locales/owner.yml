@@ -10,6 +10,11 @@ owner.no_entries:
   zh: "还没有记录"
   ja: "記録がありません"
 
+owner.no_todos:
+  en: "Nothing to do"
+  zh: "没有待办"
+  ja: "予定なし"
+
 owner.more:
   en: "Show more, %{count} left"
   zh: "还有 %{count} 笔"
@@ -35,6 +40,11 @@ owner.show.place:
   zh: "位置"
   ja: "場所"
 
+owner.show.weather:
+  en: "Weather"
+  zh: "天气"
+  ja: "天気"
+
 owner.show.health:
   en: "Health"
   zh: "健康"
@@ -44,6 +54,11 @@ owner.show.spending:
   en: "Purchases"
   zh: "消费"
   ja: "支出"
+
+owner.show.contributions:
+  en: "GitHub contributions"
+  zh: "GitHub 贡献"
+  ja: "GitHubのコントリビューション"
 
 owner.show.quotas:
   en: "Quotas"
@@ -99,11 +114,6 @@ owner.months:
   en: "Spending by month"
   zh: "月度"
   ja: "月ごとの支出"
-
-owner.private:
-  en: "Private cards"
-  zh: "私有卡片"
-  ja: "非公開カード"
 
 owner.public:
   en: "Public"

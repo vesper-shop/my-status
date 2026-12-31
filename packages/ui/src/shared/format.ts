@@ -85,6 +85,8 @@ export function usageLabel({ used, total }: Usage, unit: number): string {
 	return `${amount(used)} / ${amount(total)} GB`;
 }
 
+export const temperatureLabel = (degrees: number) => `${degrees.toFixed(1)}°`;
+
 export const moneyLabel = (amount: number, currency: string) =>
 	amount.toLocaleString(locale(), { style: "currency", currency });
 
@@ -102,6 +104,10 @@ export function stepsLabel(steps: number): string {
 
 export const knownValues = (readings: HealthReading[]) =>
 	readings.flatMap(({ value }) => (value === null ? [] : [value]));
+
+export const lowest = (readings: HealthReading[]) => Math.min(...knownValues(readings));
+
+export const highest = (readings: HealthReading[]) => Math.max(1, ...knownValues(readings));
 
 export function meanOf(values: number[]): number | null {
 	return values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;

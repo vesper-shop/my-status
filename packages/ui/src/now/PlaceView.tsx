@@ -1,6 +1,6 @@
-import { Canvas, openUrl, Path2D, Text, token, View } from "nsh";
-import { Link } from "nsh/base";
+import { Canvas, Path2D, Text, token, View } from "nsh";
 import { t } from "nsh/i18n";
+import { SourceLink } from "../shared/SourceLink";
 import type { PlaceMap } from "../types";
 
 const LICENCE = "https://www.openstreetmap.org/copyright";
@@ -69,14 +69,13 @@ function Drawing(props: { map: PlaceMap }) {
 					cx.fillText(city.name, city.x, city.y);
 				}}
 			/>
-			<Link
+			<SourceLink
 				href={LICENCE}
-				openWith="app"
-				onOpen={({ href }) => void openUrl(href)}
-				class="absolute bottom-0 right-0 rounded-tl-md bg-card/80 px-1.5 py-0.5 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+				label={null}
+				class="absolute bottom-0 right-0 rounded-tl-md bg-card/80 px-1.5 py-0.5"
 			>
 				<Text class="text-[9px] text-muted-foreground">© OpenMapTiles © OpenStreetMap</Text>
-			</Link>
+			</SourceLink>
 		</>
 	);
 }

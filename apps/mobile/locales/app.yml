@@ -175,6 +175,16 @@ parts.spending:
   zh: "消费"
   ja: "支出"
 
+parts.weather:
+  en: "Weather"
+  zh: "天气"
+  ja: "天気"
+
+parts.contributions:
+  en: "Contributions"
+  zh: "贡献"
+  ja: "コントリビューション"
+
 parts.quotas:
   en: "Quotas"
   zh: "额度"

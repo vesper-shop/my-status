@@ -1,11 +1,12 @@
 import { t } from "nsh/i18n";
 import { healthValue } from "../health/series";
+import { quotaServices } from "../services/quotas";
 import { dayLabel, daysUntil, localDate, missing, recentDays } from "../shared/format";
 import type {
 	HealthMetric,
 	HealthSeries,
 	IconName,
-	Quota,
+	QuotaService,
 	Spending,
 	StatusDay,
 	StatusGoal,
@@ -87,12 +88,7 @@ export function statusSignals({ presence, measured, quotas }: StatusSource): Sta
 			value: t(presence === null ? "status.table.offline" : "status.table.online"),
 		},
 		...phoneSignals(measured),
-		...(quotas === null
-			? []
-			: [
-					...quotaSignals("OpenCode Go", quotas.opencodeGo),
-					...quotaSignals("Command Code", quotas.commandCode),
-				]),
+		...(quotas === null ? [] : quotaServices(quotas).flatMap(quotaSignals)),
 	];
 }
 
@@ -111,7 +107,7 @@ function phoneSignals(measured: HealthSeries[]): StatusSignal[] {
 	];
 }
 
-function quotaSignals(name: string, quotas: Quota[] | null): StatusSignal[] {
+function quotaSignals({ name, quotas }: QuotaService): StatusSignal[] {
 	if (quotas === null || quotas.length === 0) return [];
 	const least = Math.min(...quotas.map(({ percentLeft }) => percentLeft));
 	return [

@@ -31,7 +31,10 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = [
 	"std",
 	"NSArray",
 	"NSBundle",
+	"NSDate",
 	"NSDictionary",
+	"NSFormatter",
+	"NSISO8601DateFormatter",
 	"NSString",
 	"NSURL",
 ] }
@@ -40,4 +43,5 @@ protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sysinfo = { version = "0.40.5", default-features = false, features = ["disk", "system"] }
+ureq.workspace = true
 url = "2"

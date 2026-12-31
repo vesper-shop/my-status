@@ -1,6 +1,6 @@
 import type { ClockCityName } from "./clock";
 import type { HealthMetric, HealthRangeName } from "./health";
-import type { AppCategory, Category, QuotaPeriod, SleepStage } from "./protocol";
+import type { AppCategory, Category, QuotaPeriod, SleepStage, Sky } from "./protocol";
 import type { ReceiptPeriod } from "./receipt";
 import type { SpendingGroupName } from "./spending";
 import type { StatusLevel } from "./status";
@@ -20,6 +20,9 @@ export type TextKey =
 	| `status.sleep.${SleepStage | "title" | "average" | "start"}`
 	| `status.load.${"memory" | "disk"}`
 	| "status.place.near"
+	| `status.weather.${"title" | "feels" | "range" | "humidity" | "wind"}`
+	| `status.weather.sky.${Sky}`
+	| `status.${"contributions" | "memos" | "moment"}.title`
 	| `status.clock.${ClockCityName}`
 	| "status.notice"
 	| `status.quotas.${QuotaPeriod | "title" | "missing"}`

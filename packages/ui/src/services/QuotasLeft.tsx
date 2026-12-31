@@ -4,6 +4,7 @@ import { Card, Note } from "../shared/Card";
 import { moneyLabel, resetLabel } from "../shared/format";
 import { Meter } from "../shared/Meter";
 import type { Balance, Quota, Quotas } from "../types";
+import { quotaServices } from "./quotas";
 
 const LOW = 10;
 
@@ -13,10 +14,9 @@ export function QuotasLeft(props: { quotas: Quotas | null; balances: Balance[] |
 			<View>
 				<If when={props.quotas}>
 					{(quotas) => (
-						<>
-							<Service name="OpenCode Go" quotas={quotas().opencodeGo} />
-							<Service name="Command Code" quotas={quotas().commandCode} />
-						</>
+						<Each of={quotaServices(quotas())} key={({ name }) => name}>
+							{(service) => <Service name={service().name} quotas={service().quotas} />}
+						</Each>
 					)}
 				</If>
 				<If when={props.balances}>

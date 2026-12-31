@@ -8,6 +8,10 @@ import {
 	ChevronRight,
 	ChevronUp,
 	CircleCheck,
+	Cloud,
+	CloudFog,
+	CloudLightning,
+	CloudRain,
 	Copy,
 	Database,
 	Dumbbell,
@@ -16,18 +20,27 @@ import {
 	EyeOff,
 	Footprints,
 	Gauge,
+	GitCommitHorizontal,
+	GripVertical,
 	HeartPulse,
 	type IconNode,
+	Images,
 	Info,
 	Languages,
+	LayoutDashboard,
+	ListTodo,
 	Lock,
 	LogIn,
 	Moon,
+	NotebookPen,
+	Plus,
 	PoundSterling,
 	ReceiptText,
 	RefreshCw,
+	RotateCcw,
 	Settings,
 	ShoppingBag,
+	Snowflake,
 	Sun,
 	UserRound,
 	X,
@@ -37,35 +50,48 @@ import type { IconColor, IconName } from "../types";
 const GRID = 24;
 
 const icons: Record<IconName, IconNode> = {
+	add: Plus,
 	calendar: CalendarDays,
 	check: Check,
 	close: X,
+	cloud: Cloud,
+	contributions: GitCommitHorizontal,
 	copy: Copy,
+	drag: GripVertical,
 	exercise: Dumbbell,
 	eye: Eye,
+	fog: CloudFog,
 	health: HeartPulse,
 	hidden: EyeOff,
 	info: Info,
 	language: Languages,
+	layout: LayoutDashboard,
 	less: ChevronUp,
 	lock: Lock,
+	memos: NotebookPen,
 	moon: Moon,
 	more: ChevronDown,
 	next: ChevronRight,
 	open: ExternalLink,
+	photos: Images,
 	pound: PoundSterling,
 	previous: ChevronLeft,
 	purchases: ShoppingBag,
 	quotas: Gauge,
+	rain: CloudRain,
 	receipt: ReceiptText,
+	restore: RotateCcw,
 	settings: Settings,
 	sign_in: LogIn,
 	sleep: BedDouble,
+	snow: Snowflake,
 	sources: Database,
 	status: CircleCheck,
 	steps: Footprints,
 	sun: Sun,
 	sync: RefreshCw,
+	thunder: CloudLightning,
+	todos: ListTodo,
 	user: UserRound,
 };
 
@@ -98,6 +124,10 @@ function outline([tag, attributes]: IconNode[number]): Path2D {
 			return path;
 		case "ellipse":
 			path.ellipse(size("cx"), size("cy"), size("rx"), size("ry"), 0, 0, 2 * Math.PI);
+			return path;
+		case "line":
+			path.moveTo(size("x1"), size("y1"));
+			path.lineTo(size("x2"), size("y2"));
 			return path;
 		case "rect":
 			path.roundRect(size("x"), size("y"), size("width"), size("height"), size("rx"));

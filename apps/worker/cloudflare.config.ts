@@ -9,6 +9,8 @@ export default defineConfig((ctx) => {
 					monzoAuth: "http://127.0.0.1:8799",
 					rates: "http://127.0.0.1:8796/rates",
 					map: "http://127.0.0.1:8796/map",
+					memos: "http://127.0.0.1:8796/memos",
+					moment: "http://127.0.0.1:8796/moment",
 				}
 			: {
 					auth: "https://auth.yiming1234.cn/api/auth",
@@ -16,6 +18,8 @@ export default defineConfig((ctx) => {
 					monzoAuth: "https://auth.monzo.com",
 					rates: "https://data-api.ecb.europa.eu/service/data/EXR/D.USD+GBP+CNY.EUR.SP00.A",
 					map: "https://tiles.openfreemap.org/planet",
+					memos: "https://memos.kawa.ee",
+					moment: "https://moment.kawa.ee",
 				};
 	// A declared secret blocks the deploy until it is set, and each of these serves only one feature.
 	const secrets =
@@ -55,6 +59,8 @@ export default defineConfig((ctx) => {
 				MONZO_AUTH: bindings.text(services.monzoAuth),
 				RATES: bindings.text(services.rates),
 				MAP: bindings.text(services.map),
+				MEMOS: bindings.text(services.memos),
+				MOMENT: bindings.text(services.moment),
 				...(ctx.mode === "test" ? {} : { AI: bindings.ai({ dev: { remote: true } }) }),
 				...secrets,
 			},

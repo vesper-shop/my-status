@@ -4,7 +4,7 @@ export type Method = "GET" | "PUT" | "POST" | "DELETE";
 
 export type Access = "owner" | "visitor";
 
-export type PanelName = "calendar" | "receipt";
+export type PanelName = "calendar" | "receipt" | "library";
 
 export type Theme = "light" | "dark";
 

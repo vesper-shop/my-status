@@ -1,4 +1,6 @@
-import { cleanup, effect, lifecycle } from "nsh";
+import { cleanup, effect, lifecycle, signal } from "nsh";
+
+export const FIVE_MINUTES = 5 * 60_000;
 
 export const HALF_HOUR = 30 * 60_000;
 
@@ -14,4 +16,13 @@ export function refreshEvery(period: number, refresh: () => void) {
 		const timer = setInterval(run, period);
 		cleanup(() => clearInterval(timer));
 	});
+}
+
+export function currentTime(period: number) {
+	const time = signal(Date.now());
+	effect(() => {
+		const timer = setInterval(() => time.set(Date.now()), period);
+		cleanup(() => clearInterval(timer));
+	});
+	return time;
 }

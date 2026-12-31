@@ -1,7 +1,9 @@
 use std::fmt;
 use std::time::Duration;
 
-use protocol::{DeviceSignIn, HealthRecords, HeartRate, Place, PresenceClearRequest, PresenceRequest};
+use protocol::{
+    DeviceSignIn, HealthRecords, HeartRate, Place, PresenceClearRequest, PresenceRequest, Report,
+};
 use serde::Serialize;
 use ureq::{
     Agent, Body,
@@ -60,6 +62,10 @@ impl Server {
 
     pub fn put_place(&self, place: Option<Place>) -> Result<(), SendError> {
         self.send("PUT", "/api/place", &place)
+    }
+
+    pub fn put_report(&self, report: &Report) -> Result<(), SendError> {
+        self.send("PUT", "/api/report", report)
     }
 
     /// The answer of an API route, as JSON.

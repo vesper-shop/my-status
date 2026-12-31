@@ -17,8 +17,12 @@ pub fn folder() -> Result<PathBuf> {
     Ok(folder)
 }
 
-pub fn report() -> Result<PathBuf> {
+pub fn status() -> Result<PathBuf> {
     Ok(folder()?.join("status.txt"))
+}
+
+pub fn problems() -> Result<PathBuf> {
+    Ok(folder()?.join("problems.txt"))
 }
 
 // The list says what the owner uses, so it stays on this Mac.
