@@ -1,7 +1,7 @@
 import { Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { Card, Device, type DeviceKind } from "my-status-ui";
-import { PageLink } from "../shell/navigation";
+import { PageTitle } from "../shell/PageTitle";
 import type { NeverShown } from "../types";
 
 const kept: NeverShown[] = ["place", "titles", "sites", "health", "amounts"];
@@ -10,13 +10,8 @@ export function AboutPage() {
 	return (
 		<View class="mx-auto w-full max-w-3xl gap-4">
 			<View class="items-start gap-2 pb-3">
-				<Text role="header" accessibilityLevel={1} class="text-2xl font-semibold text-foreground">
-					{t("about.title")}
-				</Text>
+				<PageTitle text={t("about.title")} />
 				<Text class="text-base text-foreground">{t("about.subtitle")}</Text>
-				<PageLink href="/" label={null} class="rounded-sm hover:opacity-70">
-					<Text class="text-base text-foreground underline">{t("about.live")}</Text>
-				</PageLink>
 			</View>
 			<Card icon="sources" title={t("about.sources")} aside={null}>
 				<View>

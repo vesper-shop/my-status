@@ -4,15 +4,14 @@ import { t } from "nsh/i18n";
 import { type Admin, Card, type Section, sections } from "my-status-ui";
 import { request } from "../api";
 import { SignInLink } from "../shell/navigation";
+import { PageTitle } from "../shell/PageTitle";
 import type { Access } from "../types";
 import { buttonClass, TextButton } from "../shell/TextButton";
 
 export function SettingsPage(props: { admin: Admin | null; access: Access | null; onChange: () => void }) {
 	return (
 		<View class="mx-auto w-full max-w-xl gap-4">
-			<Text role="header" accessibilityLevel={1} class="text-2xl font-semibold text-foreground">
-				{t("owner.settings")}
-			</Text>
+			<PageTitle text={t("owner.settings")} />
 			<If when={props.admin}>{(admin) => <Settings admin={admin()} onChange={props.onChange} />}</If>
 			<If when={props.access === "visitor"}>
 				<SignInLink label={null} class={`self-start ${buttonClass}`}>

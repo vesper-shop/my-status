@@ -277,6 +277,8 @@ test("settings", async () => {
 	await app.press("label:Health");
 	await app.waitFor("That did not work. Try again");
 	await app.waitFor("Monzo not connected");
+	await app.press("label:Back");
+	await app.waitFor("Ghostty");
 });
 
 test("calendar", async () => {

@@ -10,11 +10,6 @@ about.subtitle:
   zh: "实时显示我在做什么。数据由我自己的设备发出，不该公开的部分在发出前就去掉了。"
   ja: "いま何をしているかをリアルタイムに表示します。公開すべきでない情報は、自分のデバイスから送る前に取り除いています。"
 
-about.live:
-  en: "See it live"
-  zh: "查看实时状态"
-  ja: "いまの状態を見る"
-
 about.mac.text:
   en: "The app in front and the song that is playing, only for apps and sites on my list. Also what is left on my coding plans, the weather nearby and my GitHub contributions."
   zh: "正在使用的应用和正在播放的歌，只限名单里的应用和网站。另外还有编程套餐的剩余额度、附近的天气和 GitHub 贡献。"

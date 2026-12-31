@@ -898,8 +898,8 @@ test("memos and photos", async () => {
 	const read = async (path: string) => (await get(path, NOBODY)).json();
 	const site = "http://127.0.0.1:8796";
 	expect(await read("/api/memos")).toEqual([
-		{ url: `${site}/memos/memo/latest`, content: "latest", createdAt: "2026-12-01T00:00:00.000Z" },
-		{ url: `${site}/memos/memo/pinned`, content: "pinned", createdAt: "2026-01-01T00:00:00.000Z" },
+		{ url: `${site}/memos/#memo-latest`, content: "latest", createdAt: "2026-12-01T00:00:00.000Z" },
+		{ url: `${site}/memos/#memo-pinned`, content: "pinned", createdAt: "2026-01-01T00:00:00.000Z" },
 	]);
 	expect(await read("/api/photos")).toEqual([
 		{ url: `${site}/moment/?photo=p`, title: "Bridge", thumbnail: `${site}/moment/api/photos/p/thumb` },

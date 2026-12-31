@@ -44,7 +44,7 @@ pub async fn memos(site: &str) -> Result<Vec<Memo>> {
     Ok(memos
         .into_iter()
         .map(|MemoEntry { id, content, created_at }| Memo {
-            url: format!("{site}/memo/{id}"),
+            url: format!("{site}/#memo-{id}"),
             content,
             created_at,
         })
