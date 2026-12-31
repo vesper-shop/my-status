@@ -9,4 +9,7 @@ Read `docs/DATA.md` before changing anything that is sent, stored or shown.
 - Names, headings and labels are short phrases, not sentences. Comments only say why.
 - Text of the page and the iPhone app lives in the locale files, in English, Chinese and Japanese.
 - The schema has no migrations. Change `schema.sql` and keep `IF NOT EXISTS`.
+- Do not add unit tests after the code is written. Prefer end-to-end tests of whole features that leave a repeatable result. To test a part alone, first list how it can fail, then write the code.
+- Before adding complexity for a speculative or very unlikely race or security edge case, explain the concrete failure, its likelihood and the cost, and get agreement.
+- Put a rule in types, lint or a test when it can be checked there. Keep prose for judgment calls, and delete text that restates code.
 - Run `pnpm run check` and `pnpm run test` before committing. Tests of the Worker need port 8790 free.

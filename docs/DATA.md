@@ -76,4 +76,4 @@ Quotas and the balance go through the AI Gateway `default`, which holds the keys
 
 ## Transport
 
-HTTPS only, except to `127.0.0.1`, and no redirects. A body with an unknown field, a value outside the rules or more than 16 KB (2 MB for Health) is refused. Request logs are off, because sign-in and Monzo addresses carry a code or a key.
+HTTPS only, except to `127.0.0.1`, and no redirects. A body with an unknown field, a value outside the rules or more than 16 KB (2 MB for Health) is refused. Request logs are off and traces drop the query string, because sign-in and Monzo addresses carry a code or a key.

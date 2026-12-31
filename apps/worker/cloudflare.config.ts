@@ -38,7 +38,12 @@ export default defineConfig((ctx) => {
 				runWorkerFirst: ["/api/*", "!/api/openapi.json", "/monzo/*", "/auth/*"],
 			},
 			triggers: [triggers.scheduled({ schedule: "*/10 * * * *" })],
-			observability: { logs: { enabled: true, invocationLogs: false } },
+			observability: {
+				redactQueryString: true,
+				logs: { enabled: true, invocationLogs: false },
+				traces: { enabled: true },
+				issues: { enabled: true },
+			},
 			env: {
 				ASSETS: bindings.assets(),
 				DB: bindings.d1({ name: "my-status" }),
